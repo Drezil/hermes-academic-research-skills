@@ -30,8 +30,8 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 016e65f311b55747499fb18ab4a19acb0e8e0a2c
-  source_suite_version: 3.24.3
+  source_commit: 00315dfea67cba974583debae32b77bdce659301
+  source_suite_version: 3.24.4
   source_skill: hermes-deep-research
   upstream_version: 2.12.1
   upstream_last_updated: 2026-08-15
@@ -45,7 +45,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-deep-research` from
-`Imbad0202/academic-research-skills` at commit `016e65f` (2026-11-18).
+`Imbad0202/academic-research-skills` at commit `00315df` (2026-11-21).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.

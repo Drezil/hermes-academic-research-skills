@@ -2,7 +2,7 @@
 name: hermes-academic-pipeline
 title: Academic Pipeline — Research-to-Publication Orchestrator
 description: Use when coordinating the full research-to-publication workflow from research through drafting, integrity checks, review, revision, and finalization.
-version: 3.24.3
+version: 3.24.4
 author: "Hermes Agent adaptation based on Cheng-I Wu's Academic Research Skills"
 license: CC-BY-NC-4.0
 metadata:
@@ -29,11 +29,11 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 016e65f311b55747499fb18ab4a19acb0e8e0a2c
-  source_suite_version: 3.24.3
+  source_commit: 00315dfea67cba974583debae32b77bdce659301
+  source_suite_version: 3.24.4
   source_skill: hermes-academic-pipeline
-  upstream_version: 3.24.3
-  upstream_last_updated: 2026-11-14
+  upstream_version: 3.24.4
+  upstream_last_updated: 2026-11-19
   data_access_level: raw
   task_type: open-ended
   adaptation_note: Adapted to Hermes skill conventions; Claude Code plugin commands, hooks, and model routing are not installed.
@@ -44,7 +44,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-pipeline` from
-`Imbad0202/academic-research-skills` at commit `016e65f` (2026-11-18).
+`Imbad0202/academic-research-skills` at commit `00315df` (2026-11-21).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -63,7 +63,7 @@ This adaptation removes upstream Claude Code safety hooks. Use Hermes' built-in 
 
 See the trigger and mode-selection sections below. Prefer this skill when the user's task matches its academic workflow; use the linked references only when needed to avoid loading unnecessary context.
 
-# Academic Pipeline v3.24.3 — Full Academic Research Workflow Orchestrator
+# Academic Pipeline v3.24.4 — Full Academic Research Workflow Orchestrator
 
 A lightweight orchestrator that manages the complete academic pipeline from research exploration to final manuscript. It does not perform substantive work — it only detects stages, recommends modes, dispatches skills, manages transitions, and tracks state.
 
@@ -812,8 +812,8 @@ When `ARS_MODEL_TIERING` is set, the dispatching session routes this skill's age
 
 | Item | Content |
 |------|---------|
-| Skill Version | 3.24.3 |
-| Last Updated | 2026-11-14 |
+| Skill Version | 3.24.4 |
+| Last Updated | 2026-11-19 |
 | Maintainer | Cheng-I Wu |
 | Dependent Skills | deep-research v2.0+, academic-paper v2.0+, academic-paper-reviewer v1.1+ |
 | Role | Full academic research workflow orchestrator |

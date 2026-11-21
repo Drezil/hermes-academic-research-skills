@@ -5,9 +5,9 @@ This file is the maintainer runbook for reproducing this adaptation when upstrea
 ## Current adaptation baseline
 
 - Upstream repository: <https://github.com/Imbad0202/academic-research-skills>
-- Upstream commit: `016e65f311b55747499fb18ab4a19acb0e8e0a2c`
-- Upstream date: 2026-11-18
-- Upstream suite version: `3.24.3` (23 commits ahead of v3.19.0 tag on main)
+- Upstream commit: `00315dfea67cba974583debae32b77bdce659301`
+- Upstream date: 2026-11-21
+- Upstream suite version: `3.24.4` (23 commits ahead of v3.19.0 tag on main)
 - Adaptation output: four Hermes skills under `skills/research/`
 
 ## Design intent
@@ -25,7 +25,7 @@ Always adapt these four upstream skill directories:
 | `deep-research/` | `skills/research/hermes-deep-research/` | 2.12.1 |
 | `academic-paper/` | `skills/research/hermes-academic-paper/` | 3.3.1 |
 | `academic-paper-reviewer/` | `skills/research/hermes-academic-paper-reviewer/` | 1.11.1 |
-| `academic-pipeline/` | `skills/research/hermes-academic-pipeline/` | 3.24.3 |
+| `academic-pipeline/` | `skills/research/hermes-academic-pipeline/` | 3.24.4 |
 
 Do not adapt upstream `.claude-plugin/`, `commands/`, `hooks/`, or `skills/` symlink directory as Hermes skills in the default distribution.
 
