@@ -3,7 +3,7 @@
 A Hermes Agent-compatible adaptation of [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) by Cheng-I Wu.
 
 - Upstream suite version: `3.24.4`
-- Upstream commit: `00315dfea67cba974583debae32b77bdce659301` (2026-11-21)
+- Upstream commit: `df5b4ca2f16fbda18cdecc5927fca384f2b6c002` (2026-11-24)
 - Skills: `deep-research`, `academic-paper`, `academic-paper-reviewer`, `academic-pipeline`
 
 Install manually with:
