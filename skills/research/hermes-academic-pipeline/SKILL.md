@@ -29,7 +29,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 62f5c2a0e66d2f38324d9dbc7313f0d006637fec
+  source_commit: 4dbab7671724de50341a6daa2d3a789267ae660b
   source_suite_version: 3.24.5
   source_skill: hermes-academic-pipeline
   upstream_version: 3.24.5
@@ -44,7 +44,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-pipeline` from
-`Imbad0202/academic-research-skills` at commit `62f5c2a` (2026-11-27).
+`Imbad0202/academic-research-skills` at commit `4dbab76` (2026-11-30).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -780,7 +780,7 @@ Stage 3': academic-paper-reviewer
 Stage 4/4': academic-paper (revision mode)
 Stage 5: academic-paper (format-convert mode)
   - Step 1: Consume the citation-style decision recorded at the Stage 5 entry gate; ask which academic formatting style (APA 7.0 / Chicago / IEEE, etc.) only when no gate decision exists (direct format-convert / mid-entry invocation)
-  - Then the Stage 5 output process in `references/agents/pipeline_orchestrator_agent.md`: MD, only the files the user wants (a DOCX via Pandoc when available; a PDF compiled from LaTeX generated from the MD, using the corresponding document class, e.g., apa7 for APA 7.0; the .tex source only when asked for), content confirmation, PDF; if tectonic is unavailable, say so instead of substituting another route
+  - Then the Stage 5 output process in `references/agents/pipeline_orchestrator_agent.md`: MD, only the files the user wants (a DOCX via Pandoc when available; a PDF compiled from LaTeX generated from the MD, using the corresponding document class, e.g., apa7 for APA 7.0; the .tex source when asked for, or both paper.tex and references.bib if a requested PDF cannot be delivered), content confirmation, PDF; after content confirmation, follow “PDF (via LaTeX)” in academic-paper/references/agents/formatter_agent.md. Use tectonic when installed. Otherwise use XeLaTeX with the bibliography backend selected from the generated paper.tex. If the requested PDF cannot be delivered, report why and follow the formatter’s PDF source-delivery and build-command instructions.
   - Fonts: Times New Roman (English) + Courier New (monospace). For CJK text, use the installed CJK main font for the target OS from "Chinese LaTeX Compilation Settings" in academic-paper/references/agents/formatter_agent.md.
   - ⚠️ IRON RULE: PDF must be compiled from LaTeX (HTML-to-PDF is prohibited)
 ```
