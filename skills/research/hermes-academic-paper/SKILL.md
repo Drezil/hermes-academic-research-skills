@@ -29,7 +29,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 97ae9e7961b6efd1faf6b3b9161c8460fa3dccd0
+  source_commit: 28a5f9ffd4ed70a80013decbf523e0ddfb5ef256
   source_suite_version: 3.24.5
   source_skill: hermes-academic-paper
   upstream_version: 3.3.1
@@ -44,7 +44,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-paper` from
-`Imbad0202/academic-research-skills` at commit `97ae9e7` (2026-12-02).
+`Imbad0202/academic-research-skills` at commit `28a5f9f` (2026-12-07).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
