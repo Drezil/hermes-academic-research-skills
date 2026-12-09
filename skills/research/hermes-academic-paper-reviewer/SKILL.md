@@ -28,7 +28,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 28a5f9ffd4ed70a80013decbf523e0ddfb5ef256
+  source_commit: d03c5ed3b0d2f23e94bd695190963145feb7d95a
   source_suite_version: 3.24.5
   source_skill: hermes-academic-paper-reviewer
   upstream_version: 1.11.1
@@ -43,7 +43,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-paper-reviewer` from
-`Imbad0202/academic-research-skills` at commit `28a5f9f` (2026-12-07).
+`Imbad0202/academic-research-skills` at commit `d03c5ed` (2026-12-09).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -297,6 +297,15 @@ No call that writes this round's decision, roadmap, or Editorial Decision Letter
 The dispatching session adds the reviewer claim check to the Editorial Decision Letter after the suggested-reference check attachment, and before the acronym check attachment, which stays the letter's last write. It saves the five Phase 2 reports, unchanged, to files and runs `python3 scripts/audit_panel_claims.py prompt --manuscript <manuscript file> --report eic=<file> --report methodology=<file> --report domain=<file> --report perspective=<file> --report da=<file> --out-dir <work dir>`, with one `--report` for each seat that ran. It sends the written `prompt.md`, unchanged, to one subagent of the session model with no tools, saves the reply to a file, runs `python3 scripts/audit_panel_claims.py render --manuscript <manuscript file> --out-dir <work dir> --reply <reply file> --lang <en|zh-TW>` in the user's language, and appends the printed report, unchanged, under `## Attachment: Reviewer Claim Check (advisory, #1002)`. The prompt leaves out which seat wrote each finding and orders the findings by hash; a finding's own words can still show its seat. The report lists a finding the judge marked as contradicted only when the judge's quote passes the script's check against the manuscript, and it says that the check reads only the quote's words, not its location or whether it contradicts the finding. When `ARS_PANEL_CLAIM_CHECK=0`, the section is one line saying the reviewer claim check is turned off; with no manuscript file, or when the subagent or the script cannot complete, the section is one line saying the reviewer claim check did not run.
 
 No call that writes this round's decision, roadmap, or Editorial Decision Letter sees the report; the author letter (#1078), written after the package is complete, names it only in its appendix. Later readers of the package or the author letter see it but take nothing from it: it is an advisory check, not a reviewer finding, so no weakness, consensus item, revision, or roadmap entry comes from it, and it asks for no reply. The author decides what to do with a contradicted finding.
+
+### Retraction check attachment (opt-in, advisory, #1108)
+
+The check runs only when the user asks for it, because the lookup sends the DOIs in the user's list file, and nothing else from the manuscript, to OpenAlex and Crossref. The dispatching session adds it to the Editorial Decision Letter after the reviewer claim check attachment, and before the acronym check attachment, which stays the letter's last write. The script never reads the manuscript; the user provides the list:
+
+1. **List file (from the user):** ask the user for a plain-text file with one reference per line: the DOI first (a bare DOI or a `doi.org` link), then, after a space or tab, an optional note, such as the reference label and where the manuscript relies on the work. The note is never sent; the report shows it next to the DOI wherever it lists that DOI. Blank lines and lines starting with `#` are ignored. This version does not build the list from the manuscript (#1237 tracks that), so do not write it for the user. Before any lookup, run `python3 scripts/check_manuscript_retractions.py check --list <list file> --dry-run --lang <en|zh-TW>` and show the user its output unchanged: each DOI exactly as `check` will send it, one per line, then any list lines it could not read. The dry run looks nothing up. Run step 2 on the same list file only after the user says to; if the file changes, run the dry run again and show its output first.
+2. **Check (after the user says to run it):** run `python3 scripts/check_manuscript_retractions.py check --list <list file> --lang <en|zh-TW>` in the user's language. It looks up only the DOIs in the file, live, and one at a time. Append the printed report, unchanged, under `## Attachment: Retraction Check (advisory, #1108)`. The report says that it covers only the DOIs in the list file and that references not in the list, including references without a DOI, were not checked. It lists each retracted, disputed, or reinstated DOI with the note the list gives, lists each DOI that only one index settled (OpenAlex-only or Crossref-only) with its note, and keeps unknown as unknown: a DOI the lookup could not settle is never read as not retracted, and when either index could not be read, or OpenAlex gave no retraction flag, the run is partial and the row names that index. List lines it could not read are reported by line number and a fixed reason only, without repeating their text. When the user did not ask for the check or give a list, or the script stops with `STOP:`, the section is one line saying the retraction check did not run.
+
+No call that writes this round's decision, roadmap, or Editorial Decision Letter sees the report; the author letter (#1078), written after the package is complete, names it only in its appendix. Later readers of the package or the author letter see it but take nothing from it: it is script output, not a reviewer finding, so no weakness, consensus item, revision, or roadmap entry comes from it, and it asks for no reply. The script does not judge what a retracted work means for the manuscript; the author does. A re-review reads it as `references/re_review_mode_protocol.md` input 7 says.
 
 ### Author letter (#1078)
 

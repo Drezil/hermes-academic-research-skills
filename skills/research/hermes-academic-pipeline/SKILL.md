@@ -29,7 +29,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 28a5f9ffd4ed70a80013decbf523e0ddfb5ef256
+  source_commit: d03c5ed3b0d2f23e94bd695190963145feb7d95a
   source_suite_version: 3.24.5
   source_skill: hermes-academic-pipeline
   upstream_version: 3.24.5
@@ -44,7 +44,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-pipeline` from
-`Imbad0202/academic-research-skills` at commit `28a5f9f` (2026-12-07).
+`Imbad0202/academic-research-skills` at commit `d03c5ed` (2026-12-09).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
