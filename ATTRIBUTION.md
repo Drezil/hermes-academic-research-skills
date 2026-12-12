@@ -4,7 +4,7 @@ This repository is a Hermes Agent adaptation of Academic Research Skills by Chen
 
 - Upstream repository: https://github.com/Imbad0202/academic-research-skills
 - Upstream version at adaptation time: 3.24.5
-- Upstream commit: `d03c5ed3b0d2f23e94bd695190963145feb7d95a` (2026-12-09)
+- Upstream commit: `945ab12a08a106dfe58a4233620371295ca59627` (2026-12-12)
 - Upstream license: CC BY-NC 4.0
 
 See `LICENSE` and `NOTICE.md`.
