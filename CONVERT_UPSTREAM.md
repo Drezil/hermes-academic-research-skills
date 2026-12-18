@@ -5,8 +5,8 @@ This file is the maintainer runbook for reproducing this adaptation when upstrea
 ## Current adaptation baseline
 
 - Upstream repository: <https://github.com/Imbad0202/academic-research-skills>
-- Upstream commit: `aec6174144397dcabb27a6c73536cd3c709b5af0`
-- Upstream date: 2026-12-16
+- Upstream commit: `fc0e7f761c4944cff60f0758146fa0380fbe46f8`
+- Upstream date: 2026-12-18
 - Upstream suite version: `3.24.6` (23 commits ahead of v3.19.0 tag on main)
 - Adaptation output: four Hermes skills under `skills/research/`
 
