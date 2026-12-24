@@ -29,8 +29,8 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: fc0e7f761c4944cff60f0758146fa0380fbe46f8
-  source_suite_version: 3.24.6
+  source_commit: c3140d0ed695383e81fe90d0644bc4930f465590
+  source_suite_version: 3.24.7
   source_skill: hermes-academic-paper
   upstream_version: 3.3.1
   upstream_last_updated: 2026-08-15
@@ -44,7 +44,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-paper` from
-`Imbad0202/academic-research-skills` at commit `fc0e7f7` (2026-12-18).
+`Imbad0202/academic-research-skills` at commit `c3140d0` (2026-12-25).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -685,6 +685,8 @@ Explicit prohibitions to prevent common failure modes:
 | 6 | **Sycophantic revision** | Accepting all reviewer feedback without critical evaluation | Use REVIEWER_DISAGREE status when reviewer is wrong; justify with evidence |
 | 7 | **Scope creep during revision** | Adding unrequested sections/analyses to "improve" the paper | Revision addresses reviewer concerns only; new content requires explicit user approval |
 | 8 | **Ignoring failure paths** | Continuing despite desk-reject signals or fatal methodology flaws | Check `references/failure_paths.md`; invoke F11 Desk-Reject Recovery when triggered |
+| 9 | **Keeping side conclusions when tightening** | Cutting words can leave several conclusions competing for attention | When acting on an authorized request from the user or a reviewer to tighten, focus, or shorten a passage, give side findings no conclusions or implications of their own. Use each to support a main point, keep it as a limit on that point, mark it secondary in one clause, or cut it if the paper does not need it. Keep the results, evidence, and limits the paper needs. Tell the user which side conclusions you removed or demoted. |
+| 10 | **Reporting a defect without showing the mismatch** | A manuscript can agree with a plan, notes, data, or reviewer comments in different words | When checking the manuscript against a record the user supplied or chose, report every mismatch you can show. Quote both conflicting texts, numbers and table entries included. If the manuscript omits what the record requires or the record lacks evidence it should provide for a claim, quote the other side and say where you looked. Without such quotes, report no defect and make no edit; you may ask the user. Leave sound passages unchanged and say so. |
 
 ---
 
@@ -717,7 +719,7 @@ On a `full`-mode re-check, verify the sources as usual, record a confirmed claim
 16. **Max 2 revision rounds** — when the user picks Option A, unresolved items become Acknowledged Limitations (Checkpoint Rule 6)
 
 ### Mandatory Inclusions
-⚠️ **IRON RULE**: Every paper MUST include: Data Availability Statement, Ethics Declaration, Author Contributions (CRediT), Conflict of Interest Statement, Funding Acknowledgment.
+⚠️ **IRON RULE**: Every paper MUST include: Data Availability Statement, Ethics Declaration, Conflict of Interest Statement, Funding Acknowledgment. A multi-author paper, or a paper whose journal requires it, MUST also include Author Contributions (CRediT), but not in the blind-review version.
 17. **AI-use reporting** — normal `full` / `format-convert` flows include the existing generic AI tool-usage statement; standalone `disclosure` mode instead follows the selected venue applicability/status or policy-anchor rendering contract
 18. **Limitations section** — explicitly discuss study limitations
 19. **Ethics statement** — when applicable (human subjects, sensitive data)
