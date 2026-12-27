@@ -30,7 +30,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: c3140d0ed695383e81fe90d0644bc4930f465590
+  source_commit: 5eb1e98ca6b98bbf47069ef25896ec1c675ea070
   source_suite_version: 3.24.7
   source_skill: hermes-deep-research
   upstream_version: 2.12.1
@@ -45,7 +45,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-deep-research` from
-`Imbad0202/academic-research-skills` at commit `c3140d0` (2026-12-25).
+`Imbad0202/academic-research-skills` at commit `5eb1e98` (2026-12-26).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -68,7 +68,7 @@ See the trigger and mode-selection sections below. Prefer this skill when the us
 
 Universal deep research tool — a domain-agnostic 13-agent team for rigorous academic research on any topic.
 
-**v2.4** adds writing quality improvements to the report compiler:
+Two writing quality features of the report compiler:
 - **Style Profile consumption** (optional) — If a Style Profile is available from academic-paper intake, the report compiler applies it as a soft guide for the Executive Summary and Synthesis sections. Discipline conventions and report objectivity take priority.
 - **Writing Quality Check** — The report compiler uses `academic-paper/references/writing_quality_check.md` as a diagnostic guide before finalizing (prompts for judgment subordinate to author and venue requirements, not quotas), and flags claims the cited sources do not support as `[MATERIAL GAP]` rather than hedging them (#825).
 
@@ -180,7 +180,7 @@ Activate `socratic` mode when the user's **intent** matches any of the following
 | Vague idea, need guidance / 有模糊想法，需要引導 | `socratic` | originality |
 | Clear RQ, need comprehensive research / 有明確 RQ，需要完整研究 | `full` | balanced |
 | Need a quick brief (30 min) / 需要快速摘要 | `quick` | fidelity |
-| Have a paper to evaluate before citing / 有論文需要評估 | `review` | balanced |
+| Have a paper to evaluate before citing / 引用前需要評估一篇論文 | `review` | balanced |
 | Need literature review for a topic / 需要文獻回顧 | `lit-review` | fidelity |
 | Need a fast paper-comparison scan / 需要快速比較多篇論文 | `three-way-scan` | fidelity |
 | Need to verify specific claims / 需要查核特定事實 | `fact-check` | fidelity |
@@ -220,6 +220,8 @@ See `references/mode_selection_guide.md` for the detailed guide.
 ```
 User Input
     |
+    +-- Evaluating whether a source can be relied on? --> review mode (manuscript review routes to academic-paper-reviewer, even if review mode is named)
+    |
     +-- Already have a clear research question?
     |   +-- Yes --> Need PRISMA-compliant systematic review / meta-analysis?
     |   |           +-- Yes --> systematic-review mode
@@ -234,7 +236,6 @@ User Input
     |              +-- Yes --> socratic mode
     |              +-- No --> full mode (Phase 1 will be interactive)
     |
-    +-- Already have text to review? --> review mode
     +-- Only need fact-checking? --> fact-check mode
 ```
 
@@ -478,7 +479,7 @@ PRISMA 2020-compliant systematic review with optional meta-analysis. Follows 5-p
 |------|---------------|--------|------------|
 | `full` (default) | All 9 core (excluding socratic_mentor, RoB, meta-analysis) | Full APA 7.0 report | 3,000-8,000 |
 | `quick` | RQ + Biblio + Verification + Report | Research brief | 500-1,500 |
-| `review` | Editor + Devil's Advocate + Ethics | Reviewer report on provided text | N/A |
+| `review` | Editor + Devil's Advocate + Ethics | Source reliability assessment | N/A |
 | `lit-review` | Biblio + Verification + Synthesis | Annotated bibliography + synthesis | 1,500-4,000 |
 | `three-way-scan` | Biblio + Verification (retrieval + WHY/HOW/WHAT extract) | Paper shortlist compared by WHY/HOW/WHAT + cross-paper synthesis | 800-2,000 |
 | `fact-check` | Source Verification only | Verification report | 300-800 |
@@ -741,12 +742,9 @@ Unified definitions across all agents. ⚠️ IRON RULE: **CRITICAL severity** =
 
 ## Integration with Other Skills
 
-This skill is domain-agnostic but can be combined with domain-specific skills:
+This skill is domain-agnostic. It works with `academic-paper`:
 
 ```
-deep-research + tw-hei-intelligence     -> Evidence-based HEI policy research
-deep-research + report-to-website       -> Interactive research report
-deep-research + podcast-script-generator -> Research podcast
 deep-research + academic-paper          -> Full research-to-publication pipeline
 deep-research (socratic) + academic-paper (plan) -> Guided research + paper planning
 deep-research (systematic-review) + academic-paper -> PRISMA systematic review paper

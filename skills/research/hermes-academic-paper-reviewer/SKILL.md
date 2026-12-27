@@ -28,7 +28,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: c3140d0ed695383e81fe90d0644bc4930f465590
+  source_commit: 5eb1e98ca6b98bbf47069ef25896ec1c675ea070
   source_suite_version: 3.24.7
   source_skill: hermes-academic-paper-reviewer
   upstream_version: 1.11.1
@@ -43,7 +43,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-paper-reviewer` from
-`Imbad0202/academic-research-skills` at commit `c3140d0` (2026-12-25).
+`Imbad0202/academic-research-skills` at commit `5eb1e98` (2026-12-26).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -65,11 +65,6 @@ See the trigger and mode-selection sections below. Prefer this skill when the us
 # Academic Paper Reviewer v1.11.1 — Multi-Perspective Academic Paper Review Agent Team
 
 Simulates a complete international journal peer review process: automatically identifies the paper's field, dynamically configures 4 card-backed identities (Journal-Fit Reviewer + 3 peer reviewers), and adds the fixed Devil's Advocate as the fifth execution seat. The five role-separated perspectives cover journal fit, methodology, domain expertise, cross-disciplinary viewpoints, and core argument challenges; a separate editorial synthesizer produces the structured Editorial Decision and Revision Roadmap.
-
-**v1.1 Improvements**:
-1. Added Devil's Advocate Reviewer — specifically challenges core arguments, detects logical fallacies, and identifies the strongest counter-arguments
-2. Added `re-review` mode — verification review, focused on checking whether revisions address the review comments
-3. Expanded review team from 4 to 5 members
 
 
 <!-- routing-core:begin -->
@@ -355,7 +350,7 @@ Two invocation modes:
 
 **Mode A — orchestrator-driven (default):** `pipeline_orchestrator_agent` (in `academic-pipeline` skill) dispatches `academic-paper-reviewer` as part of the full ARS pipeline Stage 3 (Review).
 
-**Mode B — phase-by-phase (cross-session resume):** User invokes one reviewer agent per phase across sessions, or runs the full reviewer panel standalone via `academic-paper-reviewer` full mode.
+**Mode B — phase-by-phase (cross-session resume):** User invokes one reviewer agent per phase across sessions, or runs the full reviewer panel standalone via `/ars-reviewer`.
 
 In Mode B, **single-phase agents (Bucket A per `docs/design/2026-05-18-ars-v3.9.2-agent-phase-classification.md`) stay strictly within their assigned phase for writes**. The 6 Bucket A agents in academic-paper-reviewer are: `eic_agent`, `methodology_reviewer`, `domain_reviewer`, `perspective_reviewer`, `devils_advocate_reviewer` (all Phase 1 panel) + `editorial_synthesizer` (Phase 2 synthesis). Reading the full paper draft is **expected** for all reviewers — without context they cannot evaluate.
 
@@ -467,7 +462,7 @@ deep-research --> academic-paper --> [integrity check] --> academic-paper-review
 | Integration Direction | Description |
 |----------------------|-------------|
 | **Upstream: academic-paper -> reviewer** | Receives the complete paper output from `academic-paper` full mode, directly enters Phase 0 |
-| **Upstream: integrity check -> reviewer** | In the Pipeline, the paper must pass integrity check before entering reviewer |
+| **Upstream: integrity check -> reviewer** | Pipeline Stage 3 requires a current-run Stage 2.5 PASS or a recorded continuation decision per `academic-pipeline/references/pipeline_state_machine.md` § Integrity Check FAIL Loop. |
 | **Downstream: reviewer -> academic-paper** | `revision-roadmap/1.1` (or a valid 1.0) remains immutable; revision mode additionally requires the exact claim-surface manifest and complete explicit `author-adjudication/1.0` sidecar |
 | **Downstream: reviewer (re-review) -> integrity** | After re-review completes, proceeds to final integrity verification |
 
@@ -579,19 +574,18 @@ Follows the paper's language. Academic terms remain in English. User can overrid
 |-------|-------------|
 | `academic-paper` | Upstream (provides paper) + Downstream (receives revision roadmap) |
 | `deep-research` | Upstream (provides research foundation) |
-| `tw-hei-intelligence` | Auxiliary (verifies higher education data accuracy) |
 | `academic-pipeline` | Orchestrated by (Stage 3 + Stage 3') |
 
 ---
 
 ## v3.6.2 Sprint Contract Hard Gate
 
-- **Reviewer hard gate.** All reviewer modes that ship with contracts (`reviewer_full`, `reviewer_methodology_focus`) now run two-call Phase 1 (paper-content-blind) + Phase 2 (paper-visible) orchestration. See `references/sprint_contract_protocol.md`.
+- **Reviewer hard gate.** All reviewer modes that ship with contracts (`reviewer_full`, `reviewer_methodology_focus`) run two-call Phase 1 (paper-content-blind) + Phase 2 (paper-visible) orchestration. See `references/sprint_contract_protocol.md`.
 - **Schema 13.2 sprint contract.** Each dimension carries `eligible_roles` and `owner_role`; reviewer Phase 1 commits only eligible scoring plans, while Phase 2 marks ineligible dimensions `not_assessed`. Mandatory dimensions pre-commit `what_triggers_fatal`; fatality is never synthesized post hoc. Validator: `scripts/check_sprint_contract.py`. Schema: `references/shared/sprint_contract.schema.json`.
 - **Executable conformance + panel checkers.** Before synthesis, `scripts/check_phase_conformance.py` verifies role binding, plan grammar, manuscript blindness, trigger binding, dissent cap, and evidence anchors. After synthesis, `scripts/check_panel_synthesis.py` recomputes role-scoped two-stage arithmetic, verifies `dimension_verdicts`, and enforces the DA-CRITICAL terminal gate.
 - **Synthesizer three-step mechanical protocol.** Build per-dimension eligible-seat matrix → apply each condition's quantifier per dimension, then its dimension quantifier → resolve precedence by severity. Majority with one assessed eligible seat means that seat decides. Forbidden operations are explicit in `references/agents/editorial_synthesizer_agent.md`.
 - **methodology_focus reduced panel.** `reviewer_methodology_focus` mode runs a 2-reviewer panel (Journal-Fit Reviewer, internal role `eic`, + methodology only) instead of the default 5.
-- **Templates:** `references/shared/contracts/reviewer/full.json` (panel 5) and `references/shared/contracts/reviewer/methodology_focus.json` (panel 2). Reserved modes (`reviewer_calibration`, `reviewer_guided`) keep pre-v3.6.2 behaviour until follow-up patch templates land; `reviewer_re_review` left the Schema 13 enum with #576 Spec B and is governed by the dedicated contract family `references/shared/contracts/re_review/`.
+- **Templates:** `references/shared/contracts/reviewer/full.json` (panel 5) and `references/shared/contracts/reviewer/methodology_focus.json` (panel 2). Reserved modes (`reviewer_calibration`, `reviewer_guided`) have no template and keep pre-v3.6.2 behaviour; `reviewer_re_review` left the Schema 13 enum with #576 Spec B and is governed by the dedicated contract family `references/shared/contracts/re_review/`.
 
 ---
 
