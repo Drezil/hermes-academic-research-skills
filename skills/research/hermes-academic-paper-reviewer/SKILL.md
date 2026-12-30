@@ -28,7 +28,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 5eb1e98ca6b98bbf47069ef25896ec1c675ea070
+  source_commit: 9ffee260dbe28794deffb74b3ff21f95dd77d744
   source_suite_version: 3.24.7
   source_skill: hermes-academic-paper-reviewer
   upstream_version: 1.11.1
@@ -43,7 +43,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-academic-paper-reviewer` from
-`Imbad0202/academic-research-skills` at commit `5eb1e98` (2026-12-26).
+`Imbad0202/academic-research-skills` at commit `9ffee26` (2026-12-30).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -344,7 +344,7 @@ Without a resolved binding, every seat discloses
 
 ## Phase-by-phase Invocation Contract (v3.9.2)
 
-academic-paper-reviewer runs in 3 phases internally (Phase 0 field analysis → Phase 1 panel review → Phase 2 editorial synthesis). Within the full ARS pipeline, this skill sits at the orchestrator's Phase 5 (Review), but each agent inside the reviewer skill is single-phase relative to the skill's own phase numbering.
+academic-paper-reviewer runs in 3 phases internally (Phase 0 field analysis → Phase 1 panel review → Phase 2 editorial synthesis). Within the full ARS pipeline, this skill runs at Stage 3 (Review) and Stage 3' (Re-review), but each agent inside the reviewer skill is single-phase relative to the skill's own phase numbering.
 
 Two invocation modes:
 

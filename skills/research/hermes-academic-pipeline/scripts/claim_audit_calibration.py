@@ -108,6 +108,13 @@ def _validate_centrality_fields(idx: int, tup: dict[str, Any], *, rule: str = ""
                 f"tuple {idx}: expected_centrality requires expected_judgment='SUPPORTED', "
                 f"got {expected!r}{rule}"
             )
+        # The pipeline skips the judge for anchor kind none, so no label exists.
+        anchor = tup.get("anchor")
+        if isinstance(anchor, dict) and anchor.get("kind") == "none":
+            raise GoldSetValidationError(
+                f"tuple {idx}: expected_centrality {exp_cent!r} requires an anchor "
+                f"kind other than 'none'{rule}"
+            )
     scope = tup.get("retrieval_scope")
     if scope is not None and (not isinstance(scope, str) or scope not in RETRIEVAL_SCOPES):
         raise GoldSetValidationError(
@@ -118,6 +125,38 @@ def _validate_centrality_fields(idx: int, tup: dict[str, Any], *, rule: str = ""
         raise GoldSetValidationError(
             f"tuple {idx}: abstract_only requires expected_centrality null or "
             f"'undetermined', got {exp_cent!r}{rule}"
+        )
+
+
+def _validate_anchor_none_judgment(
+    idx: int, tup: dict[str, Any], expected: Any, *, rule: str = ""
+) -> None:
+    """Reject verdicts an anchor-kind-``none`` item can never carry (#1184 item 65).
+
+    With no anchor there is nothing retrieved to judge support against, so
+    RETRIEVAL_FAILED is the only possible expected_judgment. ``anchor: null``
+    is a different shape and stays valid; constraint tuples never call this.
+    """
+    anchor = tup.get("anchor")
+    if isinstance(anchor, dict) and anchor.get("kind") == "none" and expected != "RETRIEVAL_FAILED":
+        raise GoldSetValidationError(
+            f"tuple {idx}: anchor kind 'none' requires "
+            f"expected_judgment='RETRIEVAL_FAILED', got {expected!r}{rule}"
+        )
+
+
+def _validate_anchor_type(idx: int, tup: dict[str, Any]) -> None:
+    """Reject a non-object ``anchor`` (#1184 item 72).
+
+    ``anchor`` may be an object, ``null`` or left out. Anything else was
+    silently read as no anchor by the runners (``""``, ``false``, ``0``,
+    ``[]``) or raised ``AttributeError`` there (a non-empty string).
+    """
+    anchor = tup.get("anchor")
+    if anchor is not None and not isinstance(anchor, dict):
+        raise GoldSetValidationError(
+            f"tuple {idx}: invalid anchor {anchor!r}; "
+            f"must be an object, null or left out"
         )
 
 
@@ -136,6 +175,7 @@ def validate_gold_set(tuples: list[dict[str, Any]]) -> None:
                 f"tuple {idx}: invalid tuple_kind {kind!r} "
                 f"(rule (a); must be one of {sorted(TUPLE_KINDS)})"
             )
+        _validate_anchor_type(idx, tup)
         expected = tup.get("expected_judgment")
         if kind == "alignment":
             if expected not in ALIGNMENT_JUDGMENTS:
@@ -150,6 +190,7 @@ def validate_gold_set(tuples: list[dict[str, Any]]) -> None:
                         f"tuple {idx}: alignment tuple must not carry "
                         f"constraint field {forbidden!r} (rule (b))"
                     )
+            _validate_anchor_none_judgment(idx, tup, expected, rule=" (rule (b))")
             # Rule (e): a PARTIAL fixture must declare non-empty expected_sub_claims;
             # without them `_breakdown_covers_expected` early-returns True and the
             # #213 atomic-decomposition subset metric is silently bypassed.
@@ -420,8 +461,8 @@ def run_calibration(
             judge_kwargs: dict[str, Any] = {
                 "claim_text": tup["claim_text"],
                 "retrieved_excerpt": tup.get("ref_text_excerpt"),
-                "anchor_kind": tup.get("anchor", {}).get("kind"),
-                "anchor_value": tup.get("anchor", {}).get("value"),
+                "anchor_kind": (tup.get("anchor") or {}).get("kind"),
+                "anchor_value": (tup.get("anchor") or {}).get("value"),
                 "active_constraints": [],
                 "judge_model": "calibration-stub",
             }
@@ -476,8 +517,8 @@ def run_calibration(
             response = judge_fn(
                 claim_text=tup["claim_text"],
                 retrieved_excerpt=tup.get("ref_text_excerpt"),
-                anchor_kind=tup.get("anchor", {}).get("kind"),
-                anchor_value=tup.get("anchor", {}).get("value"),
+                anchor_kind=(tup.get("anchor") or {}).get("kind"),
+                anchor_value=(tup.get("anchor") or {}).get("value"),
                 active_constraints=[
                     {
                         "constraint_id": constraint_id,
@@ -708,6 +749,14 @@ def validate_centrality_gold_set(tuples: list[dict[str, Any]]) -> None:
             raise GoldSetValidationError(
                 f"tuple {idx}: missing expected_centrality key (use null for untriggered background/definition controls)"
             )
+        expected = tup.get("expected_judgment", "SUPPORTED")
+        if not isinstance(expected, str) or expected not in ALIGNMENT_JUDGMENTS:
+            raise GoldSetValidationError(
+                f"tuple {idx}: invalid expected_judgment {expected!r}; "
+                f"must be one of {sorted(ALIGNMENT_JUDGMENTS)}"
+            )
+        _validate_anchor_type(idx, tup)
+        _validate_anchor_none_judgment(idx, tup, expected)
         _validate_centrality_fields(idx, tup)
         if tup["expected_centrality"] is not None:
             seen_labels.add(tup["expected_centrality"])
@@ -730,6 +779,9 @@ def run_centrality_calibration(
     Scores the label that the pipeline would emit. Every count outside
     `stability` is a count of runs (items x repeats). Stability compares only
     runs with a usable SUPPORTED result, and is None when no item has two.
+    A judge call that raises counts as an unusable run with no label and a
+    wrong verdict, and `n_judge_errors` counts those runs, so one timeout does
+    not lose the results of the whole run.
     """
     validate_centrality_gold_set(gold_set)
     if not isinstance(repeats, int) or isinstance(repeats, bool) or repeats < 1:
@@ -739,6 +791,7 @@ def run_centrality_calibration(
     per_item_runs: list[list[str | None]] = [[] for _ in gold_set]
     per_item_usable: list[list[bool]] = [[] for _ in gold_set]
     per_item_verdict_ok: list[list[bool]] = [[] for _ in gold_set]
+    n_judge_errors = 0
     for _ in range(repeats):
         for idx, tup in enumerate(gold_set):
             anchor = tup.get("anchor") or {}
@@ -752,7 +805,11 @@ def run_centrality_calibration(
             }
             if tup.get("retrieval_scope") is not None and accepts_scope:
                 judge_kwargs["retrieval_scope"] = tup["retrieval_scope"]
-            response = judge_fn(**judge_kwargs)
+            try:
+                response = judge_fn(**judge_kwargs)
+            except Exception:  # noqa: BLE001 - one failed judge call must not stop the run
+                response = None
+                n_judge_errors += 1
             per_item_runs[idx].append(
                 extract_effective_centrality(response, retrieval_scope=tup.get("retrieval_scope"))
             )
@@ -796,6 +853,7 @@ def run_centrality_calibration(
         pairwise_rate = sum(a == b for a, b in pairs) / len(pairs)
 
     summary["n_total"] = len(expected_labels) + len(untriggered_predictions)
+    summary["n_judge_errors"] = n_judge_errors
     summary["stability"] = {
         "repeats": repeats,
         "n_items": len(per_item_runs),

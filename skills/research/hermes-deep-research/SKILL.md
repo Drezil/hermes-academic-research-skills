@@ -30,7 +30,7 @@ metadata:
       - delegation
     homepage: 'https://github.com/Imbad0202/academic-research-skills'
   source_repository: 'https://github.com/Imbad0202/academic-research-skills'
-  source_commit: 5eb1e98ca6b98bbf47069ef25896ec1c675ea070
+  source_commit: 9ffee260dbe28794deffb74b3ff21f95dd77d744
   source_suite_version: 3.24.7
   source_skill: hermes-deep-research
   upstream_version: 2.12.1
@@ -45,7 +45,7 @@ metadata:
 ## Hermes Adaptation Notes
 
 This is a Hermes Agent adaptation of upstream `hermes-deep-research` from
-`Imbad0202/academic-research-skills` at commit `5eb1e98` (2026-12-26).
+`Imbad0202/academic-research-skills` at commit `9ffee26` (2026-12-30).
 
 - Use this as a Hermes skill, not as a Claude Code plugin.
 - Claude Code plugin commands, hooks, and model-routing frontmatter are not installed by this adaptation.
@@ -561,7 +561,7 @@ Key failure path summary:
 | Methodology mismatch | RQ type misaligned with method capability | Return to Phase 1, suggest 3 alternative methods |
 | Devil's Advocate CRITICAL | Fatal logical flaw discovered | STOP, explain the issue, require correction |
 | Ethics BLOCKED | Critical integrity issue (not subject matter) | Stop the user once to confirm; list issues + remediation path; overridable with recorded reasoning |
-| Socratic non-convergence | > 10 rounds without convergence | Suggest switching to full mode |
+| Socratic non-convergence | Rounds without a new INSIGHT exceed the stagnation threshold (see `references/agents/socratic_mentor_agent.md` § Convergence Rules) | Suggest switching to full mode |
 | User abandons mid-process | Explicitly states they don't want to continue | Save progress, provide re-entry path |
 | Only Chinese-language literature | English search returns empty | Switch to Chinese academic databases |
 
